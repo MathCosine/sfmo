@@ -56,6 +56,12 @@ export const sfmo2027Sponsors: CurrentSponsor[] = [
     logo: 'janestreet.svg',
   },
   {
+    name: 'STEMist Education',
+    tier: 'gold',
+    url: 'https://www.joinstemist.org/',
+    logo: 'stemist.png',
+  },
+  {
     name: 'AwesomeMath',
     tier: 'silver',
     url: 'https://www.awesomemath.org/',

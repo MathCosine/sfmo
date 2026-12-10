@@ -9,7 +9,8 @@ export type StaffMember = {
   photoPosition?: string;
   /** Portrait is letterboxed rather than cropped (for non-standard sources). */
   photoContain?: boolean;
-  bio: string;
+  /** Optional: alumni cards show no bio. */
+  bio?: string;
 };
 
 /** Board: President, Vice President, then org chart order. isBoard: false lists as a contributor. */
@@ -60,15 +61,6 @@ export const staff: StaffMember[] = [
     bio: "Ethan has the organizational instincts of a logistics general and the mathematical taste to match. He manages to make everything run smoothly and look good simultaneously — a combination that should be impossible but apparently isn't. His design eye means SFMO's materials are as polished as the problems inside them. We keep waiting for something to fall through the cracks. So far, nothing has. We suspect nothing will.",
   },
   {
-    slug: 'ella',
-    name: 'Ella Feng',
-    boardTitle: 'Head of Marketing',
-    roles: ['Marketing & School Outreach'],
-    isBoard: true,
-    photoPosition: '50% 30%',
-    bio: "Ella Feng is a student from Los Altos High School's class of 2030. She is a math enthusiast with a particular passion for combinatorics problems and distaste towards algebra. Outside of math, she can often be found partaking in other hobbies such as playing the violin and crocheting, or spending time with her British Shorthair cat.",
-  },
-  {
     slug: 'temujin',
     name: 'Temujin Battulga',
     boardTitle: 'Head of Finance',
@@ -106,7 +98,14 @@ export const alumni: StaffMember[] = [
     roles: ['Former Problem Writer', 'MathCounts National Qualifier'],
     isBoard: false,
     photoPosition: '50% 20%',
-    bio: "William qualified for MathCounts Nationals out of California and spent his time with us caseworking his way through every combinatorics problem we handed him. He has since been promoted to alumnus: a role with no meetings, no deadlines and no problems to write, effective immediately. We're told it was mutual. His desk has been left exactly as he left it, which is to say covered in casework, and the door is always open. Mostly.",
+  },
+  {
+    slug: 'ella',
+    name: 'Ella Feng',
+    boardTitle: 'Alumna',
+    roles: ['Former Head of Marketing'],
+    isBoard: false,
+    photoPosition: '50% 30%',
   },
 ];
 

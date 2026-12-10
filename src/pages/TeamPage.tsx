@@ -29,19 +29,23 @@ function StaffCard({ member }: { member: StaffMember }) {
           ))}
         </div>
 
-        <p className="crew__bio" id={`bio-${member.slug}`} hidden={!open}>
-          {member.bio}
-        </p>
+        {member.bio && (
+          <>
+            <p className="crew__bio" id={`bio-${member.slug}`} hidden={!open}>
+              {member.bio}
+            </p>
 
-        <button
-          type="button"
-          className="crew__toggle"
-          aria-expanded={open}
-          aria-controls={`bio-${member.slug}`}
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? '— Hide bio' : '+ Read bio'}
-        </button>
+            <button
+              type="button"
+              className="crew__toggle"
+              aria-expanded={open}
+              aria-controls={`bio-${member.slug}`}
+              onClick={() => setOpen((value) => !value)}
+            >
+              {open ? '— Hide bio' : '+ Read bio'}
+            </button>
+          </>
+        )}
       </div>
     </article>
   );

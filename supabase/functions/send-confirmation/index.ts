@@ -18,6 +18,9 @@
 //   { resend_waiver: token }  staff only: emails the signing link again;
 //                             add to: 'student' to send it to the competitor;
 //   { merge_notice: code }    staff only: tells both teams they were combined;
+//   { move_notice: token, previous_id }
+//                             staff only: tells one moved competitor's family
+//                             (parent, student cc'd) their new team and ID;
 //   { test: true }            staff only: sample copies of the emails to you.
 //
 // The waiver text and the PDF fonts are fetched from the website
@@ -1086,6 +1089,118 @@ async function mergeNotice(req: Request, fromCode: string): Promise<Response> {
   return json(200, { sent: true, emails: 2 });
 }
 
+type MovedMember = {
+  competitor_id: string;
+  full_name: string;
+  email: string | null;
+  guardian_name: string | null;
+  guardian_email: string | null;
+  waiver_signed_at: string | null;
+  team_id: string;
+};
+type MoveTeam = { team_code: string; team_name: string; contact_name: string | null; contact_email: string };
+
+async function restRows<T>(path: string): Promise<T[]> {
+  const res = await fetch(`${env('SUPABASE_URL')}/rest/v1/${path}`, { headers: serviceHeaders() });
+  if (!res.ok) throw new Error(`${path.split('?')[0]} lookup failed: ${res.status}`);
+  return (await res.json()) as T[];
+}
+
+/**
+ * The email to one competitor's family after staff moved them to another
+ * team: to the parent or guardian with the student cc'd, or to the student
+ * when there is no parent email. Null when there is nobody to email.
+ */
+export function moveEmail(
+  m: MovedMember,
+  team: MoveTeam,
+  roster: Array<{ competitor_id: string; full_name: string }>,
+  previousId: string | null,
+  token: string,
+): Message | null {
+  const address = (value: string | null) => (value && value.includes('@') ? value.trim() : null);
+  const guardian = address(m.guardian_email);
+  const student = address(m.email);
+  const to = guardian ?? student;
+  if (!to) return null;
+  const cc = guardian && student && student.toLowerCase() !== guardian.toLowerCase() ? { cc: student } : {};
+  const hello = guardian ? (m.guardian_name?.trim() || 'there') : m.full_name;
+  const was = previousId && previousId !== m.competitor_id ? ` (it was ${previousId})` : '';
+  const link = waiverLink(token);
+  const waiverText = m.waiver_signed_at
+    ? 'Their signed liability waiver moves with them, so there is nothing to sign again.'
+    : `Their liability waiver still needs to be signed by a parent or guardian (or by ${m.full_name} if 18 or older): ${link}`;
+  const waiverHtml = m.waiver_signed_at
+    ? 'Their signed liability waiver moves with them, so there is nothing to sign again.'
+    : `Their liability waiver still needs to be signed by a parent or guardian (or by ${escapeHtml(m.full_name)} if 18 or older): <a href="${escapeHtml(link)}">sign the waiver</a>.`;
+  const contact = `${team.contact_name?.trim() || 'Team contact'} <${team.contact_email}>`;
+
+  const text = [
+    `Hi ${hello},`,
+    '',
+    `${m.full_name} has moved to team ${team.team_code}, ${team.team_name}, for SFMO 2027 (${EVENT_DATE}).`,
+    '',
+    `Their new competitor ID is ${m.competitor_id}${was}. Please use it on every answer sheet.`,
+    '',
+    `Team ${team.team_code}:`,
+    ...roster.map((r) => `  ${r.competitor_id}  ${r.full_name}`),
+    '',
+    `Team contact: ${contact}`,
+    '',
+    waiverText,
+    '',
+    'Questions? Just reply to this email.',
+    '— The San Francisco Math Initiative',
+  ].join('\n');
+  const html = `<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:15px;line-height:1.55;color:#0a2b3f;max-width:560px">
+<p>Hi ${escapeHtml(hello)},</p>
+<p><strong>${escapeHtml(m.full_name)}</strong> has moved to team <strong>${escapeHtml(team.team_code)}, ${escapeHtml(team.team_name)}</strong>, for SFMO 2027 (${EVENT_DATE}).</p>
+<p>Their new competitor ID is <strong style="font-family:ui-monospace,monospace">${escapeHtml(m.competitor_id)}</strong>${escapeHtml(was)}. Please use it on every answer sheet.</p>
+<p style="margin-bottom:4px">Team ${escapeHtml(team.team_code)}:</p>
+<ul style="margin-top:4px;padding-left:18px;font-family:ui-monospace,monospace">${roster
+    .map((r) => `<li style="margin:3px 0">${escapeHtml(`${r.competitor_id}  ${r.full_name}`)}</li>`)
+    .join('')}</ul>
+<p>Team contact: ${escapeHtml(contact)}</p>
+<p style="color:#3d6377">${waiverHtml}</p>
+<p>Questions? Just reply to this email.<br>— The San Francisco Math Initiative</p></div>`;
+  return { to, ...cc, subject: `SFMO 2027: ${m.full_name} is now ${m.competitor_id} on team ${team.team_code}`, text, html };
+}
+
+/** Staff: tell a moved competitor's family their new team and ID. */
+async function moveNotice(req: Request, token: string, previousId: string | null): Promise<Response> {
+  let staff: string | null = null;
+  try {
+    staff = await staffEmail(req);
+  } catch { /* not staff */ }
+  if (!staff) return json(403, { sent: false, error: 'Only signed-in staff can send this.' });
+  let message: Message | null;
+  let name: string;
+  try {
+    const [member] = await restRows<MovedMember>(
+      `team_members?waiver_token=eq.${token}&select=competitor_id,full_name,email,guardian_name,guardian_email,waiver_signed_at,team_id`,
+    );
+    if (!member) return json(404, { sent: false, error: 'No competitor has that waiver link.' });
+    const [team] = await restRows<MoveTeam>(
+      `teams?id=eq.${member.team_id}&select=team_code,team_name,contact_name,contact_email`,
+    );
+    if (!team) return json(404, { sent: false, error: 'That competitor has no team.' });
+    const roster = await restRows<{ competitor_id: string; full_name: string }>(
+      `team_members?team_id=eq.${member.team_id}&select=competitor_id,full_name&order=slot`,
+    );
+    name = member.full_name;
+    message = moveEmail(member, team, roster, previousId, token);
+  } catch (error) {
+    return json(500, { sent: false, error: String(error) });
+  }
+  if (!message) return json(404, { sent: false, error: `We have no email for ${name} or their parent.` });
+  try {
+    await deliver([message], env('REPLY_TO', 'sfmathopen@gmail.com'));
+  } catch (error) {
+    return json(502, { sent: false, error: String(error) });
+  }
+  return json(200, { sent: true, to: message.to, cc: message.cc ?? null });
+}
+
 export async function handle(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json(405, { sent: false, error: 'POST only' });
@@ -1115,6 +1230,11 @@ export async function handle(req: Request): Promise<Response> {
   if (body.merge_notice !== undefined) {
     const code = String(body.merge_notice).trim();
     return /^\d{1,4}$/.test(code) ? mergeNotice(req, code) : json(400, { sent: false, error: 'Bad team code.' });
+  }
+  if (body.move_notice !== undefined) {
+    const t = token('move_notice');
+    const previous = typeof body.previous_id === 'string' && /^\d{1,4}[A-D]$/.test(body.previous_id) ? body.previous_id : null;
+    return t ? moveNotice(req, t, previous) : json(400, { sent: false, error: 'Bad waiver link.' });
   }
 
   const teamCode = String(body.team_code ?? '').trim();

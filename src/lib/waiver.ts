@@ -253,6 +253,26 @@ export async function sendMergeNotice(fromCode: string): Promise<{ sent: boolean
   return { sent: false, message: await functionError(error, data, 'Could not send the emails.') };
 }
 
+/**
+ * Staff only: tell a competitor's family (parent, student cc'd) that staff
+ * moved them, with their new team and ID. `stale` means the deployed email
+ * function predates this kind of email and treated it as a confirmation.
+ */
+export async function sendMoveNotice(
+  token: string,
+  previousId: string,
+): Promise<{ sent: boolean; message: string; stale?: boolean }> {
+  const client = requireSupabase();
+  const { data, error } = await client.functions.invoke('send-confirmation', {
+    body: { move_notice: token, previous_id: previousId },
+  });
+  if (!error && data?.sent) {
+    return { sent: true, message: `Emailed ${[data.to, data.cc].filter(Boolean).join(' and ')} their new ID.` };
+  }
+  const message = await functionError(error, data, 'Could not send the email.');
+  return { sent: false, message, stale: /team_code and contact_email are required/.test(message) };
+}
+
 /** The signing link a parent or guardian receives, for staff to copy. */
 export function waiverSigningLink(token: string): string {
   return new URL(`waiver?t=${token}`, window.location.origin + import.meta.env.BASE_URL).toString();

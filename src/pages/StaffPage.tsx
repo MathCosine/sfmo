@@ -6,7 +6,7 @@ import { SeoHead } from '../components/SeoHead';
 import { links, type Division } from '../lib/config';
 import { sendConfirmation, sendTestEmail } from '../lib/registration';
 import { isSupabaseConfigured, readErrorMessage, supabase } from '../lib/supabase';
-import { downloadWaiverPdf, resendWaiverLink, sendMergeNotice, waiverSigningLink } from '../lib/waiver';
+import { downloadWaiverPdf, resendWaiverLink, sendMergeNotice, sendMoveNotice, waiverSigningLink } from '../lib/waiver';
 import {
   SLOT_CAP,
   STATUS_LABEL,
@@ -438,7 +438,7 @@ function Dashboard({ session }: { session: Session }) {
    * waiver token and signature; the database gives them the new ID. The team
    * they registered with is remembered, as a combine does.
    */
-  async function moveMember(row: RosterRow, member: RosterMember, target: MoveTarget): Promise<boolean> {
+  async function moveMember(row: RosterRow, member: RosterMember, target: MoveTarget, notify: boolean): Promise<boolean> {
     if (!supabase || !member.waiver_token) return false;
     setSaving(true);
     let into: { id: string; team_code: string; slot: string };
@@ -508,9 +508,21 @@ function Dashboard({ session }: { session: Session }) {
         target.kind === 'team' && target.team.members.length + 1 >= SLOT_CAP ? { open_to_merge: false } : {},
       ),
     ]);
+    const notice = notify ? await sendMoveNotice(member.waiver_token, member.competitor_id) : null;
     await load();
     const emptied = row.members.length === 1 ? ` Team ${row.team_code} has nobody left; cancel it if it is no longer needed.` : '';
-    flash(`Moved ${member.full_name} to team ${into.team_code}: ${member.competitor_id} is now ${newId}. Let them know.${emptied}`);
+    const moved = `Moved ${member.full_name} to team ${into.team_code}: ${member.competitor_id} is now ${newId}.`;
+    if (notice && !notice.sent) {
+      fail(
+        `${moved} The email to their family did not go out, so let them know yourself. ${
+          notice.stale
+            ? 'The email function in Supabase is out of date: paste the new supabase/functions/send-confirmation/index.ts into the Supabase dashboard and deploy it.'
+            : notice.message
+        }${emptied}`,
+      );
+      return true;
+    }
+    flash(`${moved} ${notice ? notice.message : 'Let them know.'}${emptied}`);
     return true;
   }
 

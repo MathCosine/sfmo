@@ -35,7 +35,8 @@ export type EditorActions = {
   saveTeam: (row: RosterRow, patch: TeamPatch) => Promise<boolean>;
   saveMember: (row: RosterRow, member: RosterMember, input: MemberInput) => Promise<boolean>;
   addMember: (row: RosterRow, input: MemberInput, emailParent: boolean) => Promise<boolean>;
-  moveMember: (row: RosterRow, member: RosterMember, target: MoveTarget) => Promise<boolean>;
+  /** notify: email the competitor's family their new team and ID. */
+  moveMember: (row: RosterRow, member: RosterMember, target: MoveTarget, notify: boolean) => Promise<boolean>;
   merge: (from: RosterRow, into: RosterRow) => Promise<void>;
   removeMember: (row: RosterRow, member: RosterMember) => Promise<void>;
   deleteTeam: (row: RosterRow) => Promise<void>;
@@ -400,8 +401,8 @@ function MemberCard({
           member={member}
           busy={busy.saving}
           onCancel={onClose}
-          onMove={async (target) => {
-            if (await actions.moveMember(row, member, target)) onClose();
+          onMove={async (target, notify) => {
+            if (await actions.moveMember(row, member, target, notify)) onClose();
           }}
         />
       )}
@@ -563,9 +564,15 @@ function MoveBox({
   member: RosterMember;
   busy: boolean;
   onCancel: () => void;
-  onMove: (target: MoveTarget) => Promise<void>;
+  onMove: (target: MoveTarget, notify: boolean) => Promise<void>;
 }) {
   const [choice, setChoice] = useState('');
+  // Who the move email goes to: the parent, and the student if their address differs.
+  const family = [member.guardian_email, member.email]
+    .filter((address): address is string => isEmail(address ?? ''))
+    .map((address) => address.trim())
+    .filter((address, index, all) => all.findIndex((other) => other.toLowerCase() === address.toLowerCase()) === index);
+  const [notify, setNotify] = useState(family.length > 0);
   const [teamName, setTeamName] = useState('');
   const [contactName, setContactName] = useState(row.contact_name ?? '');
   const [contactEmail, setContactEmail] = useState(row.contact_email ?? '');
@@ -583,18 +590,21 @@ function MoveBox({
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (target) return void onMove({ kind: 'team', team: target });
+    if (target) return void onMove({ kind: 'team', team: target }, notify);
     if (choice !== NEW_TEAM) return setProblem('Choose where to move them.');
     if (teamName.trim().length < 2) return setProblem('Give the new team a name.');
     if (contactName.trim().length < 2) return setProblem('Enter a contact name for the new team.');
     if (!isEmail(contactEmail)) return setProblem('Enter a contact email for the new team.');
     setProblem(null);
-    void onMove({
-      kind: 'new',
-      team_name: teamName.trim(),
-      contact_name: contactName.trim(),
-      contact_email: contactEmail.trim(),
-    });
+    void onMove(
+      {
+        kind: 'new',
+        team_name: teamName.trim(),
+        contact_name: contactName.trim(),
+        contact_email: contactEmail.trim(),
+      },
+      notify,
+    );
   }
 
   return (
@@ -649,8 +659,21 @@ function MoveBox({
           on a {divisionLabel(row.division).toLowerCase()} team now.
         </p>
       )}
+      <label className="checkbox">
+        <input
+          type="checkbox"
+          checked={notify}
+          disabled={family.length === 0}
+          onChange={(event) => setNotify(event.target.checked)}
+        />
+        <span>
+          {family.length
+            ? `Email ${family.join(' and ')} their new team and ID`
+            : 'No email on file for them or their parent, so let them know yourself'}
+        </span>
+      </label>
       <p className="field__hint">
-        Their signed waiver (if any) moves with them. Their competitor ID changes, so let them know.
+        Their signed waiver (if any) moves with them. Their competitor ID changes{notify ? '.' : ', so let them know.'}
         {choice === NEW_TEAM && ` The new team is ${divisionLabel(row.division).toLowerCase()}, like this one.`}
       </p>
       {problem && <p className="field__hint field__hint--warn">{problem}</p>}

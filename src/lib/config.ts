@@ -101,6 +101,14 @@ export function registrationHasOpened(now = new Date()) {
   return now >= new Date(sfmo2027.registrationOpensAt);
 }
 
+/** True once the published sign-up deadline has passed (end of Jan 9, Pacific). */
+export function registrationHasClosed(now = new Date()) {
+  return now > new Date(sfmo2027.registrationClosesAt);
+}
+
+/** "Saturday, January 9" — the deadline without its year, for running text. */
+export const registrationClosesShort = sfmo2027.registrationClosesLabel.replace(/, \d{4}$/, '');
+
 export type Round = {
   code: string;
   name: string;

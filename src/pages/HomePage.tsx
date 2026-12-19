@@ -14,6 +14,8 @@ import { communityStats, competitions, participantCountryWord } from '../data/co
 import { staff } from '../data/staff';
 import { asset } from '../lib/asset';
 import {
+  registrationClosesShort,
+  registrationHasClosed,
   registrationHasOpened,
   DIVISIONS,
   IN_PERSON_RADIUS_MILES,
@@ -83,10 +85,16 @@ const GLANCE: Array<{
   {
     icon: 'idcard',
     label: 'Registration',
-    value: registrationHasOpened() ? 'Open now' : `Opens ${sfmo2027.registrationOpensLabel}`,
-    detail: registrationHasOpened()
-      ? 'Takes a few minutes · every competitor gets an ID the moment you register'
-      : 'Every competitor gets an ID the moment you register',
+    value: registrationHasClosed()
+      ? 'Closed'
+      : registrationHasOpened()
+        ? 'Open now'
+        : `Opens ${sfmo2027.registrationOpensLabel}`,
+    detail: registrationHasClosed()
+      ? `Sign-ups closed ${registrationClosesShort} · registered teams can look up their IDs`
+      : registrationHasOpened()
+        ? `Closes ${registrationClosesShort} · every competitor gets an ID the moment you register`
+        : 'Every competitor gets an ID the moment you register',
   },
 ];
 
@@ -226,13 +234,22 @@ export function HomePage() {
         <div className="wrap status-band__inner">
           <div>
             <p className="eyebrow">Registration</p>
-            {registrationHasOpened() ? (
+            {registrationHasClosed() ? (
+              <>
+                <h2 className="status-band__title">Registration has closed</h2>
+                <p className="status-band__body">
+                  Sign-ups closed {registrationClosesShort}. Registered teams can look up their
+                  competitor IDs any time. See you on {sfmo2027.dayLabel}.
+                </p>
+              </>
+            ) : registrationHasOpened() ? (
               <>
                 <h2 className="status-band__title">Registration is open</h2>
                 <p className="status-band__body">
                   Free to enter, for teams of up to {sfmo2027.maxTeamSize} — or sign up on your own
                   and we can place you with others. It takes a few minutes, and every competitor
-                  gets an ID the moment you register.
+                  gets an ID the moment you register.{' '}
+                  <strong>Sign-ups close {registrationClosesShort} at 11:59 PM Pacific.</strong>
                 </p>
               </>
             ) : (
@@ -248,9 +265,15 @@ export function HomePage() {
           <Countdown
             target={sfmo2027.registrationOpensAt}
             fallback={
-              <Link to="/register" className="btn btn--primary btn--lg">
-                Register now <ArrowIcon />
-              </Link>
+              registrationHasClosed() ? (
+                <Link to="/register" className="btn btn--lg">
+                  Look up your team <ArrowIcon />
+                </Link>
+              ) : (
+                <Link to="/register" className="btn btn--primary btn--lg">
+                  Register now <ArrowIcon />
+                </Link>
+              )
             }
           />
         </div>
@@ -412,9 +435,11 @@ export function HomePage() {
                 </span>
                 <span className="track__teaser">
                   In person in {sfmo2027.venueArea}, with an online division.{' '}
-                  {registrationHasOpened()
-                    ? 'Registration is open.'
-                    : `Registration opens ${sfmo2027.registrationOpensLabel}.`}
+                  {registrationHasClosed()
+                    ? 'Registration has closed.'
+                    : registrationHasOpened()
+                      ? `Registration is open until ${registrationClosesShort}.`
+                      : `Registration opens ${sfmo2027.registrationOpensLabel}.`}
                 </span>
                 <span className="track__next label">
                   Next up <ArrowIcon />

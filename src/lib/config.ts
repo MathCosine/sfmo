@@ -78,6 +78,11 @@ export const sfmo2027 = {
   locationLabel: 'In person · San Jose',
   registrationOpensAt: '2026-10-24T00:00:00-07:00',
   registrationOpensLabel: 'October 24, 2026',
+  /** Sign-ups close at the end of this day, Pacific time. The form closes
+   *  itself after it; the database enforces it once staff save it in the
+   *  portal (site_settings.registration_closes_at). */
+  registrationClosesAt: '2027-01-09T23:59:59-08:00',
+  registrationClosesLabel: 'Saturday, January 9, 2027',
   maxTeamSize: 4,
   minTeamSize: 1,
   /** Who may compete; there is no qualifying exam. */

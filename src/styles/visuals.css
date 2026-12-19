@@ -337,6 +337,17 @@
   margin: 0.4rem 0 2rem;
 }
 
+/* Register · the sign-up deadline, above the steps */
+.reg-deadline {
+  margin: 0 0 1.2rem;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.98rem;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--sub) 24%, var(--paper));
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
 /* --------------------------------------------------------------------------
    Register · the two documents
    -------------------------------------------------------------------------- */

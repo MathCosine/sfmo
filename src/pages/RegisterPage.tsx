@@ -1115,6 +1115,10 @@ export function RegisterPage() {
     if (settings && wantsWaivers) document.getElementById('waivers')?.scrollIntoView();
   }, [settings, wantsWaivers]);
   const opensAt = settings?.opensAt ?? sfmo2027.registrationOpensAt;
+  const closesAt = settings?.closesAt ?? sfmo2027.registrationClosesAt;
+  // Past the opening date but not open: the deadline passed, or staff closed it.
+  const closed = Boolean(settings && !open && new Date() >= new Date(opensAt));
+  const closesLabel = closingLabel(closesAt);
 
   return (
     <>
@@ -1147,7 +1151,26 @@ export function RegisterPage() {
         <div className="wrap wrap--narrow">
           {settings === null && <p className="loading label">Checking registration…</p>}
 
-          {settings && !open && (
+          {settings && closed && (
+            <div className="panel locked">
+              <p className="eyebrow">Registration closed</p>
+              <h2>Sign-ups for {sfmo2027.edition} have closed</h2>
+              <p className="lede">
+                {settings.announcement ??
+                  `Team registration closed ${closesLabel}. Already registered? Look up your team and competitor IDs below.`}
+              </p>
+              <div className="btn-row">
+                <a href={`mailto:${links.email}`} className="btn btn--deep btn--lg">
+                  Email us a question
+                </a>
+                <a href={links.discord} target="_blank" rel="noreferrer" className="btn btn--lg">
+                  <DiscordIcon size={16} /> Join the Discord
+                </a>
+              </div>
+            </div>
+          )}
+
+          {settings && !open && !closed && (
             <div className="panel locked">
               <p className="eyebrow">Not open yet</p>
               <h2>Registration opens {sfmo2027.registrationOpensLabel}</h2>
@@ -1192,6 +1215,9 @@ export function RegisterPage() {
 
           {settings && open && (
             <div className="panel">
+              <p className="reg-deadline">
+                <strong>Sign-ups close {closesLabel}.</strong>
+              </p>
               {settings.announcement && (
                 <div className="notice notice--info">
                   <div>
@@ -1234,4 +1260,19 @@ export function RegisterPage() {
       )}
     </>
   );
+}
+
+/** "Saturday, January 9, 2027 at 11:59 PM Pacific" for the published deadline. */
+function closingLabel(closesAt: string) {
+  if (closesAt === sfmo2027.registrationClosesAt) return `${sfmo2027.registrationClosesLabel} at 11:59 PM Pacific`;
+  const when = new Date(closesAt);
+  const date = when.toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'America/Los_Angeles',
+  });
+  const time = when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' });
+  return `${date} at ${time} Pacific`;
 }

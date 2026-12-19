@@ -86,7 +86,7 @@ export type RegistrationWindow = {
 const fallbackWindow: RegistrationWindow = {
   open: false,
   opensAt: sfmo2027.registrationOpensAt,
-  closesAt: null,
+  closesAt: sfmo2027.registrationClosesAt,
   maxTeamSize: sfmo2027.maxTeamSize,
   announcement: null,
   offline: true,
@@ -110,7 +110,7 @@ export async function fetchRegistrationWindow(): Promise<RegistrationWindow> {
   return {
     open: Boolean(data.registration_open),
     opensAt: data.registration_opens_at ?? sfmo2027.registrationOpensAt,
-    closesAt: data.registration_closes_at ?? null,
+    closesAt: data.registration_closes_at ?? sfmo2027.registrationClosesAt,
     maxTeamSize: data.max_team_size ?? sfmo2027.maxTeamSize,
     announcement: data.announcement ?? null,
     offline: false,

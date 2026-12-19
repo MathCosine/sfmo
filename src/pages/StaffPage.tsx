@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
 import { SeoHead } from '../components/SeoHead';
-import { links, type Division } from '../lib/config';
+import { links, sfmo2027, type Division } from '../lib/config';
 import { sendConfirmation, sendTestEmail } from '../lib/registration';
 import { isSupabaseConfigured, readErrorMessage, supabase } from '../lib/supabase';
 import { downloadWaiverPdf, resendWaiverLink, sendMergeNotice, sendMoveNotice, waiverSigningLink } from '../lib/waiver';
@@ -674,6 +674,22 @@ function Dashboard({ session }: { session: Session }) {
     setSettings({ ...settings, registration_open: next });
   }
 
+  /** Saves the published sign-up deadline, so register_team() refuses late sign-ups too. */
+  async function saveDeadline() {
+    if (!supabase || !settings) return;
+    const { data, error: updateError } = await supabase
+      .from('site_settings')
+      .update({ registration_closes_at: sfmo2027.registrationClosesAt, updated_at: new Date().toISOString() })
+      .eq('id', 1)
+      .select('registration_closes_at');
+    if (updateError || !data?.length) {
+      fail(readErrorMessage(updateError, 'Could not save the sign-up deadline.'));
+      return;
+    }
+    setSettings({ ...settings, registration_closes_at: (data[0] as { registration_closes_at: string }).registration_closes_at });
+    flash(`Saved: sign-ups close ${sfmo2027.registrationClosesLabel} at 11:59 PM Pacific.`);
+  }
+
   /**
    * Clipboard writes need a user gesture and can still be refused (permissions,
    * insecure context), so fall back to a prompt the user can copy out of by
@@ -906,22 +922,49 @@ function Dashboard({ session }: { session: Session }) {
         </p>
       </div>
 
-      {settings && (
-        <div className={`notice ${settings.registration_open ? 'notice--ok' : 'notice--warn'} staff__switch`}>
-          <div>
-            <p className="notice__title">Registration is {settings.registration_open ? 'OPEN' : 'CLOSED'}</p>
-            <p className="notice__body">
-              {settings.registration_opens_at
-                ? `Scheduled to open ${new Date(settings.registration_opens_at).toLocaleString()}. `
-                : ''}
-              Teams of up to {settings.max_team_size}. The public form respects this switch immediately.
-            </p>
+      {settings && (() => {
+        const deadline = settings.registration_closes_at ?? sfmo2027.registrationClosesAt;
+        const pastDeadline = new Date() > new Date(deadline);
+        const live = settings.registration_open && !pastDeadline;
+        const saved =
+          settings.registration_closes_at !== null &&
+          new Date(settings.registration_closes_at).getTime() === new Date(sfmo2027.registrationClosesAt).getTime();
+        return (
+          <div className={`notice ${live ? 'notice--ok' : 'notice--warn'} staff__switch`}>
+            <div>
+              <p className="notice__title">
+                Registration is {live ? 'OPEN' : pastDeadline && settings.registration_open ? 'CLOSED (deadline passed)' : 'CLOSED'}
+              </p>
+              <p className="notice__body">
+                {settings.registration_opens_at && new Date(settings.registration_opens_at) > new Date()
+                  ? `Scheduled to open ${new Date(settings.registration_opens_at).toLocaleString()}. `
+                  : ''}
+                Sign-ups close{' '}
+                {saved || !settings.registration_closes_at
+                  ? `${sfmo2027.registrationClosesLabel} at 11:59 PM Pacific`
+                  : new Date(settings.registration_closes_at).toLocaleString()}
+                .{' '}
+                {saved
+                  ? 'The database enforces it.'
+                  : settings.registration_closes_at
+                    ? `That is not the published deadline (${sfmo2027.registrationClosesLabel}).`
+                    : 'The form closes itself then; save the deadline so the database refuses late sign-ups too.'}{' '}
+                Teams of up to {settings.max_team_size}. The public form respects the switch immediately.
+              </p>
+            </div>
+            <div className="btn-row">
+              {!saved && (
+                <button type="button" className="btn btn--kelp" onClick={() => void saveDeadline()}>
+                  Save the {sfmo2027.registrationClosesLabel.replace(/^\w+, /, '').replace(/, \d{4}$/, '')} deadline
+                </button>
+              )}
+              <button type="button" className="btn btn--primary" onClick={() => void toggleRegistration()}>
+                {settings.registration_open ? 'Close registration' : 'Open registration'}
+              </button>
+            </div>
           </div>
-          <button type="button" className="btn btn--primary" onClick={() => void toggleRegistration()}>
-            {settings.registration_open ? 'Close registration' : 'Open registration'}
-          </button>
-        </div>
-      )}
+        );
+      })()}
 
       <details className="staff-bulk">
         <summary className="staff-bulk__summary">

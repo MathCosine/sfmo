@@ -175,23 +175,19 @@ export type DaySegment = {
 };
 
 /** When the venue booking starts. Every other time is computed from this. */
-export const DAY_START = '08:30';
+export const DAY_START = '08:55';
 
 /**
- * Competition day, in order. The venue bills by the full hour from setup to
- * cleanup, so the day is built to fill exactly 6 hours — not a minute more,
- * since one minute over is charged as another hour.
- *  - Individual and Mystery Dive papers are graded over lunch and during Guts,
- *    so there is no grading wait at the end;
- *  - Guts is scored live, and the awards ceremony opens with the Individual and
- *    Mystery Dive results, so the Guts tally finishes while those are read out.
- * The slack lives in three blocks that can shrink if the day runs late: the
- * opening ceremony absorbs late arrivals, lunch absorbs a slow morning, and the
- * awards ceremony absorbs a slow tally — protecting the 6-hour line.
+ * Competition day, in order: the schedule the team approved in December 2026
+ * (check-in 9:25 AM, done 2:25 PM). The venue bills by the full hour from
+ * setup to cleanup, so the day still fills exactly 6 hours, 8:55 AM to
+ * 2:55 PM — not a minute more, since one minute over is charged as another
+ * hour. Individual and Mystery Dive papers are graded over lunch and during
+ * Guts; the break after Guts is when the scores are finalized.
  */
 export const daySchedule: DaySegment[] = [
   { title: 'Setup', minutes: 30, detail: 'Tables, signage, check-in desk.', staffOnly: true },
-  { title: 'Doors & check-in', minutes: 30, detail: 'Collect your competitor IDs and find your table.' },
+  { title: 'Doors & check-in', minutes: 20, detail: 'Collect your competitor IDs and find your table.' },
   {
     title: 'Opening ceremony',
     minutes: 20,
@@ -203,23 +199,25 @@ export const daySchedule: DaySegment[] = [
     detail: `20 problems, ${roundMinutes('Individual')} minutes, on your own.`,
     round: true,
   },
-  { title: 'Short break', minutes: 15, detail: 'Papers in, Mystery Dive out.' },
+  { title: 'Short break', minutes: 10, detail: 'Papers in, Mystery Dive out.' },
   {
     title: 'Mystery Dive',
     minutes: roundMinutes('Mystery Dive'),
     detail: `${roundMinutes('Mystery Dive')} minutes. You find out when everyone does.`,
     round: true,
   },
-  { title: 'Lunch', minutes: 40, detail: 'Argue about problem 17.' },
+  { title: 'Lunch', minutes: 25, detail: 'Bring your own. Lunch is eaten outside, not in the building.' },
+  { title: 'Guts rules', minutes: 5, detail: 'A quick run-through before Guts starts.' },
   {
     title: 'Guts round',
     minutes: roundMinutes('Guts'),
     detail: `6 sets of 4, ${roundMinutes('Guts')} minutes, live scoreboard.`,
     round: true,
   },
+  { title: 'Break', minutes: 35, detail: 'While the scores are finalized.' },
   {
-    title: 'Awards ceremony',
-    minutes: 30,
+    title: 'Awards ceremony & group photo',
+    minutes: 20,
     detail: 'Individual and Mystery Dive results first, then Guts and the overall winners.',
   },
   { title: 'Cleanup', minutes: 30, detail: 'Tables down, room handed back.', staffOnly: true },

@@ -536,7 +536,6 @@ export function HomePage() {
             <p className="deep-band__note">
               {sfmo2027.dayLabel}: doors at {clock(doorsOpen.start)}, done by{' '}
               {clock(dayEnds.end)}.
-              Exact times are announced when registration opens — this is the shape of it.
             </p>
           </div>
           <ol className="daylog">

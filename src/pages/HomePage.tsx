@@ -211,6 +211,9 @@ export function HomePage() {
               <a href={links.discord} target="_blank" rel="noreferrer" className="btn btn--deep btn--lg">
                 <DiscordIcon size={16} /> Join the Discord
               </a>
+              <a href="#schedule" className="btn btn--sm hero__schedule">
+                View schedule
+              </a>
             </div>
           </div>
 
@@ -526,7 +529,7 @@ export function HomePage() {
       </section>
 
       {/* ---------------------------------------------------------------- */}
-      <section className="section deep-band">
+      <section className="section deep-band" id="schedule">
         <PixelWave fill="var(--trench)" crest="var(--abyss)" className="deep-band__wave" />
         <Art name="anglerfish" className="deep-band__art" />
         <div className="wrap deep-band__inner">
@@ -535,7 +538,8 @@ export function HomePage() {
             <h2>How the day runs</h2>
             <p className="deep-band__note">
               {sfmo2027.dayLabel}: doors at {clock(doorsOpen.start)}, done by{' '}
-              {clock(dayEnds.end)}.
+              {clock(dayEnds.end)}. All times are Pacific Time (PST), and the online division runs
+              at the same times.
             </p>
           </div>
           <ol className="daylog">

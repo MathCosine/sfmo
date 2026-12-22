@@ -25,9 +25,9 @@ export function formatDuration(totalMinutes: number): string {
   return parts.join(' ');
 }
 
-/** Minutes after midnight -> "09:40". */
+/** Minutes after midnight -> "9:40 AM". The space never breaks across lines. */
 export function clock(minutesAfterMidnight: number): string {
   const h = Math.floor(minutesAfterMidnight / 60);
   const m = minutesAfterMidnight % 60;
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')}\u00a0${h % 24 < 12 ? 'AM' : 'PM'}`;
 }

@@ -191,7 +191,7 @@ export const daySchedule: DaySegment[] = [
   {
     title: 'Opening ceremony',
     minutes: 20,
-    detail: 'Welcome, the honour code, and how Guts works. Read the full rules before you arrive.',
+    detail: 'Welcome and the honor code. Read the full rules before you arrive.',
   },
   {
     title: 'Individual round',

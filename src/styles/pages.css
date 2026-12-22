@@ -1528,19 +1528,19 @@
 }
 
 /* A depth gauge: one dashed line threading the time chips top to bottom.
-   Sits at the centre of the 76px time column. */
+   Sits at the centre of the 96px time column. */
 .daylog::before {
   content: '';
   position: absolute;
   top: 1.6rem;
   bottom: 1.6rem;
-  left: calc(1.3rem + 38px);
+  left: calc(1.3rem + 47px);
   border-left: 2px dashed color-mix(in srgb, var(--ink) 28%, transparent);
 }
 
 .daylog__row {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: 96px minmax(0, 1fr);
   gap: 1rem;
   align-items: center;
   padding: 0.75rem 0;
@@ -1554,9 +1554,11 @@
 .daylog__time {
   position: relative;
   z-index: 1;
-  justify-self: center;
-  padding: 0.28rem 0.5rem;
+  /* Every chip fills the column, so "9:25 AM" and "12:30 PM" line up. */
+  padding: 0.28rem 0;
   font-size: 0.84rem;
+  text-align: center;
+  white-space: nowrap;
   color: var(--ink);
   background: var(--paper);
   border: 2px solid var(--ink);

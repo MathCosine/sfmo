@@ -18,7 +18,9 @@
   /* --- Ink & paper ------------------------------------------------------ */
   --ink: #0a2b3f;
   --ink-soft: #3d6377;
-  --ink-faint: #6f92a3;
+  --ink-faint: #4f7183;
+  /* Small text set straight on the water, which darkens down the page. */
+  --ink-on-water: #0d3044;
   --paper: #fbfdfe;
   --paper-warm: #fdf8ec;
 
@@ -85,17 +87,18 @@
 
   --ink: #d5ecf7;
   --ink-soft: #9dc0d2;
-  --ink-faint: #6d8fa2;
+  --ink-faint: #88aabd;
+  --ink-on-water: #9dc0d2;
   --paper: #10394d;
   --paper-warm: #123c50;
 
   --sub: #ffc849;
   --sub-deep: #f2b52c;
   --kelp: #7cbb73;
-  --kelp-deep: #5f9e57;
+  --kelp-deep: #74b56b;
   --coral: #ff8064;
   --lagoon: #62c3e3;
-  --lagoon-deep: #3ba7cb;
+  --lagoon-deep: #4cb6da;
 
   /* Fills stay dark enough for --on-fill text; --on-sub is unchanged. */
   --btn-deep-bg: #17708f;

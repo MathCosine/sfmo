@@ -640,6 +640,38 @@
   margin-top: 2.4rem;
 }
 
+/* A contest's lettering (ContestMark.tsx) on its own colour of plate. */
+.mark {
+  --mark-bg: var(--btn-deep-bg);
+
+  display: inline-flex;
+  align-items: center;
+  color: var(--on-fill);
+  background: var(--mark-bg);
+  border: 2px solid var(--ink);
+}
+
+.mark svg {
+  width: auto;
+  height: 1.375em;
+}
+
+.mark--sfm3-2026 {
+  --mark-bg: var(--btn-kelp-bg);
+}
+
+.mark--sfpo-2026 {
+  --mark-bg: var(--paper-warm);
+
+  color: var(--ink);
+}
+
+.mark--sfmo-2027 {
+  --mark-bg: var(--sub);
+
+  color: var(--on-sub);
+}
+
 /* The track record: past contests in order, ending at SFMO 2027. */
 .track {
   position: relative;
@@ -692,12 +724,9 @@
 
 .track__code {
   align-self: flex-start;
-  padding: 0.3rem 0.5rem;
+  padding: 0.5rem 0.65rem;
   margin-bottom: 0.3rem;
-  font-size: 0.85rem;
-  color: var(--on-fill);
-  background: var(--btn-deep-bg);
-  border: 2px solid var(--ink);
+  font-size: 1rem;
 }
 
 .track__name {
@@ -736,9 +765,9 @@
   border-style: dashed;
 }
 
-.track__item--next .track__code {
-  color: var(--on-sub);
-  background: var(--sub);
+/* Muted blue sinks into the brass tint at night. */
+:root[data-theme='dark'] .track__item--next :is(.track__when, .track__teaser) {
+  color: var(--ink);
 }
 
 .track__next {

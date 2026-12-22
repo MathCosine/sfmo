@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Art } from '../components/Art';
 import { Bubbles } from '../components/Bubbles';
+import { ContestMark } from '../components/ContestMark';
 import { Countdown } from '../components/Countdown';
 import { ArrowIcon, DiscordIcon, ExternalIcon } from '../components/Icons';
 import { PixelIcon, type PixelIconName } from '../components/PixelIcon';
@@ -413,7 +414,7 @@ export function HomePage() {
             {trackRecord.map((event) => (
               <li className="track__item" key={event.id}>
                 <Link className="track__card" to={{ pathname: '/archive', hash: `#${event.id}` }}>
-                  <span className="track__code pixel">{event.code}</span>
+                  <ContestMark id={event.id} code={event.code} className="track__code" />
                   <span className="track__name">{event.name}</span>
                   <span className="track__when mono">
                     {event.dateLabel.replace(/^Held /, '')} · {event.locationLabel}
@@ -431,7 +432,7 @@ export function HomePage() {
             ))}
             <li className="track__item track__item--next">
               <Link className="track__card" to="/register">
-                <span className="track__code pixel">{sfmo2027.code}</span>
+                <ContestMark id="sfmo-2027" code={sfmo2027.code} className="track__code" />
                 <span className="track__name">{sfmo2027.edition}</span>
                 <span className="track__when mono">
                   {sfmo2027.dateLabel} · {sfmo2027.venueArea} + online

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { ContestMark } from '../components/ContestMark';
 import { ExternalIcon } from '../components/Icons';
 import { PixelIcon, type PixelIconName } from '../components/PixelIcon';
 import { SeoHead } from '../components/SeoHead';
@@ -21,7 +22,7 @@ function EventSection({ event }: { event: PastEvent }) {
   return (
     <article className="dive" id={event.id}>
       <header className="dive__head">
-        <div className="dive__badge pixel">{event.code}</div>
+        <ContestMark id={event.id} code={event.code} className="dive__badge" />
         <div>
           <h2>{event.headline}</h2>
           <p className="dive__meta mono">
@@ -190,7 +191,7 @@ function EventTabs() {
             tabIndex={event.id === active ? 0 : -1}
             onClick={() => setActive(event.id)}
           >
-            <span className="tabs__code pixel">{event.code}</span>
+            <ContestMark id={event.id} code={event.code} className="tabs__code" />
             <span className="tabs__meta">
               <strong>{event.name}</strong>
               <small>{event.dateLabel.replace(/^Held /, '')}</small>

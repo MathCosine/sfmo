@@ -769,14 +769,8 @@
 }
 
 .dive__badge {
-  display: grid;
-  place-items: center;
-  min-width: 74px;
-  padding: 0.9rem 0.7rem;
-  font-size: 0.95rem;
-  color: var(--on-sub);
-  background: var(--sub);
-  border: var(--border);
+  padding: 0.85rem 0.9rem;
+  font-size: 1.35rem;
   box-shadow: var(--shadow-sm);
 }
 
@@ -816,6 +810,17 @@
   .dive__stats {
     grid-column: 1 / -1;
     justify-content: flex-start;
+  }
+}
+
+/* On a phone the lettering sits above the title rather than squeezing it. */
+@media (max-width: 480px) {
+  .dive__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dive__badge {
+    justify-self: start;
   }
 }
 
@@ -1765,8 +1770,12 @@
   box-shadow: var(--shadow);
 }
 
-.tabs__code {
-  font-size: 0.92rem;
+/* Just the lettering: the tab itself is the plate. */
+.tabs__tab .tabs__code {
+  font-size: 0.95rem;
+  color: inherit;
+  background: none;
+  border: 0;
 }
 
 .tabs__meta {
@@ -2086,7 +2095,7 @@
   text-align: center;
   margin-top: 1.8rem;
   font-size: 0.92rem;
-  color: var(--ink-soft);
+  color: var(--ink-on-water);
 }
 
 /* Archive plates that carry a logo get the same light ground. */
